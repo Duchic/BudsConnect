@@ -8,6 +8,31 @@
   <SolidColorBrush x:Key="Selected" Color="#E9EFFF"/>
   <Style x:Key="AppWindow" TargetType="Window"><Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontSize" Value="14"/><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></Style>
 
+  <Geometry x:Key="LeftEarbudShape">M 9,1 C 3,1 1,4 1,8 C 1,12 4,14 8,14 L 8,23 Q 8,25 11,25 Q 14,25 14,23 L 14,10 C 18,8 17,1 9,1 Z</Geometry>
+  <Geometry x:Key="RightEarbudShape">M 9,1 C 15,1 17,4 17,8 C 17,12 14,14 10,14 L 10,23 Q 10,25 7,25 Q 4,25 4,23 L 4,10 C 0,8 1,1 9,1 Z</Geometry>
+  <DataTemplate x:Key="ChargingBadge">
+    <Border x:Name="Badge" Visibility="Collapsed" Width="13" Height="17" CornerRadius="4" Background="{DynamicResource Soft}" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <Path Width="9" Height="13" Stretch="Uniform" Fill="{DynamicResource Accent}" Data="M 6,0 L 0,8 L 4,8 L 2,14 L 10,5 L 6,5 Z"/>
+    </Border>
+    <DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value="True"><Setter TargetName="Badge" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
+  </DataTemplate>
+  <Style x:Key="EarbudShape" TargetType="Path">
+    <Setter Property="Width" Value="18"/><Setter Property="Height" Value="24"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="Fill" Value="{DynamicResource Muted}"/>
+    <Style.Triggers><DataTrigger Binding="{Binding}" Value="True"><Setter Property="Fill" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers>
+  </Style>
+  <DataTemplate x:Key="LeftEarbudIcon"><Grid Width="32" Height="28"><Path Style="{StaticResource EarbudShape}" Data="{StaticResource LeftEarbudShape}"/><ContentControl Content="{Binding}" ContentTemplate="{StaticResource ChargingBadge}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></Grid></DataTemplate>
+  <DataTemplate x:Key="RightEarbudIcon"><Grid Width="32" Height="28"><Path Style="{StaticResource EarbudShape}" Data="{StaticResource RightEarbudShape}"/><ContentControl Content="{Binding}" ContentTemplate="{StaticResource ChargingBadge}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></Grid></DataTemplate>
+  <DataTemplate x:Key="CaseIcon">
+    <Grid Width="36" Height="28">
+      <Grid Width="28" Height="24"><Grid.Style><Style TargetType="Grid"><Setter Property="TextElement.Foreground" Value="{DynamicResource Muted}"/><Style.Triggers><DataTrigger Binding="{Binding}" Value="True"><Setter Property="TextElement.Foreground" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers></Style></Grid.Style>
+        <Border Height="20" BorderBrush="{Binding RelativeSource={RelativeSource Self}, Path=(TextElement.Foreground)}" BorderThickness="2" CornerRadius="6"/>
+        <Border Height="1" Background="{Binding RelativeSource={RelativeSource Self}, Path=(TextElement.Foreground)}" VerticalAlignment="Top" Margin="1,9,1,0"/>
+        <Ellipse Width="3" Height="3" Fill="{Binding RelativeSource={RelativeSource Self}, Path=(TextElement.Foreground)}" Margin="0,9,0,0"/>
+      </Grid>
+      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ChargingBadge}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </Grid>
+  </DataTemplate>
+
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="14,9"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter TargetName="B" Property="Background" Value="{DynamicResource Soft}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>

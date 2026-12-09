@@ -35,4 +35,6 @@ Write messages: initial status response, 0x88 manager info `[1,2,34]`, 0x78 nois
 
 Values above 100 are unavailable, not percentages. Unknown case data is not retained as fresh. Missing or unsupported ANC mode disables controls. An unavailable device never receives commands. Data is pushed by the earbuds; timestamps show when battery data last arrived, not a fabricated polling time.
 
+Charging flags for Buds3 are read from payload offset 7 in short status (0x60) and offset 42 in extended status (0x61). Masks are 0x10 for the left earbud, 0x04 for the right earbud and 0x01 for the case. Missing flag bytes clear the charging values to unknown. Disconnected devices never show an active charging badge. Reference decoders are StatusUpdateDecoder.cs and ExtendedStatusUpdateDecoder.cs linked above. These offsets are covered by synthetic packet tests; physical charging transitions still require validation.
+
 Hardware validation still required: physical Buds3 firmware revisions, case-open/closed transitions, charging, one-bud operation, control-channel arbitration with Galaxy Wearable, suspend/resume and Bluetooth-adapter changes.

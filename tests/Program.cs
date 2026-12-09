@@ -132,6 +132,7 @@ internal static class Program
         TestLanguages(app);
         TestDeviceAlias(app);
         TestDisconnectedLayout(app);
+        TestCharging(app);
     }
     private static void TestDisconnectedLayout(App app)
     {
@@ -141,7 +142,7 @@ internal static class Program
         // Cover the extra volume hint even on a PC with the earbuds selected as output.
         typeof(MainViewModel).GetField("volume", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(vm, null);
         var main = new MainWindow(vm);
-        var scroll = (System.Windows.Controls.ScrollViewer)main.FindName("ClassicView");
+        var view = (System.Windows.Controls.Viewbox)main.FindName("ClassicView");
         var mini = (System.Windows.Controls.Button)main.FindName("MiniButton");
         foreach (string language in new[] { "cs", "en" })
         {
@@ -154,7 +155,7 @@ internal static class Program
                 {
                     service.Emit(new(false, Status: Localization.Get(status))); Drain();
                     RenderWindow(main, 424, 611, $"Disconnected-{language}-{dark}-{status}");
-                    Check(scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed && scroll.ScrollableHeight < 0.5,
+                    Check(view.ActualHeight <= 611 && !Descendants<System.Windows.Controls.ScrollViewer>(view).Any(),
                         $"Disconnected {status} fits without scrolling ({language}, dark={dark})");
                     double bottom = mini.TranslatePoint(new Point(0, mini.ActualHeight), (UIElement)main.Content).Y;
                     Check(bottom <= 611 && mini.ActualHeight > 0, "Bottom controls remain inside the window");
@@ -164,6 +165,49 @@ internal static class Program
                 }
             }
         }
+    }
+    private static void TestCharging(App app)
+    {
+        var service = new FakeBudsService();
+        var vm = new MainViewModel(service, new Preferences());
+        vm.Stop();
+        var main = new MainWindow(vm);
+        foreach (byte flags in new byte[] { 0, 0x10, 4, 0x14, 1, 0x15 })
+        {
+            foreach (bool extended in new[] { false, true })
+            {
+                var payload = new byte[extended ? 43 : 8];
+                payload[extended ? 42 : 7] = flags;
+                var state = BudsProtocol.Apply(new(true), new(extended ? (byte)0x61 : (byte)0x60, payload, false), DateTimeOffset.Now);
+                Check(state.LeftCharging == ((flags & 16) != 0) && state.RightCharging == ((flags & 4) != 0) && state.CaseCharging == ((flags & 1) != 0), "Independent charging bits in short and extended status");
+                service.Emit(state); Drain();
+                foreach (string side in new[] { "Left", "Right", "Case" })
+                {
+                    var full = (System.Windows.Controls.ContentControl)main.FindName(side + "Icon");
+                    var mini = (System.Windows.Controls.ContentControl)main.FindName("Mini" + side + "Icon");
+                    Check(Equals(full.Content, mini.Content) && Equals(full.ContentTemplate, mini.ContentTemplate), "Both layouts share the charging icon and state");
+                }
+            }
+        }
+        var charging = new BudsState(true, Left: 86, Right: 82, Case: 64, Anc: true, LeftCharging: true, RightCharging: true, CaseCharging: true);
+        Check(BudsProtocol.Apply(charging, new(0x60, new byte[7], false), DateTimeOffset.Now).LeftCharging == null, "Missing flags clear stale charging indication");
+        Check(BudsProtocol.Apply(charging, new(0x61, new byte[42], false), DateTimeOffset.Now).CaseCharging == null, "Truncated extended status has unknown charging state");
+        service.Emit(charging with { Connected = false }); Drain();
+        Check(!vm.LeftCharging && !vm.RightCharging && !vm.CaseCharging, "Disconnect hides stale charging indicators");
+        service.Emit(charging); Drain();
+        foreach (bool dark in new[] { false, true })
+        {
+            ThemePalette.Apply(app.Resources, dark);
+            main.SetMiniMode(false); RenderWindow(main, 424, 611, $"Charging-full-{dark}");
+            var badges = Descendants<System.Windows.Controls.Border>((DependencyObject)main.FindName("ClassicView")).Where(b => b.Name == "Badge" && b.Visibility == Visibility.Visible).ToArray();
+            Check(badges.Length == 3, "Each charging component displays a lightning badge");
+            main.SetMiniMode(true); RenderWindow(main, 270, 251, $"Charging-mini-{dark}");
+        }
+        main.SetMiniMode(false);
+        vm.ShowError(new string('W', 220));
+        RenderWindow(main, 384, 500, "Disconnected-small-window");
+        var bottom = (System.Windows.Controls.Button)main.FindName("MiniButton");
+        Check(bottom.TranslatePoint(new Point(0, bottom.ActualHeight), (UIElement)main.Content).Y <= 500, "Long messages fit small client area without clipping bottom controls");
     }
     private static void RenderScreenshots()
     {

@@ -8,9 +8,9 @@ Built with **C# · .NET 10 · WPF**. Available in **English and Czech**.
 
 ## Download
 
-Download [BudsConnect 0.3.2 for Windows x64](https://github.com/Duchic/BudsConnect/releases/download/v0.3.2/BudsConnect-0.3.2-win-x64.zip), extract the ZIP, and run `BudsConnect.exe`. The .NET runtime is included.
+Download [BudsConnect 0.3.3 for Windows x64](https://github.com/Duchic/BudsConnect/releases/download/v0.3.3/BudsConnect-0.3.3-win-x64.zip), extract the ZIP, and run `BudsConnect.exe`. The .NET runtime is included.
 
-Version 0.3.2 fixes the scrollbar appearing when the disconnected status changes between one and two lines. See the [release notes](https://github.com/Duchic/BudsConnect/releases/tag/v0.3.2).
+Version 0.3.3 adapts the main view to the available window height and uses matching icons in the main window and Mini mode. Charging components are highlighted with a lightning badge. Charging decoding has been validated with synthetic status messages; physical charging transitions still need testing. See the [release notes](https://github.com/Duchic/BudsConnect/releases/tag/v0.3.3).
 
 ## Screenshots
 
@@ -34,6 +34,7 @@ Actual application views rendered with sample battery and connection data.
 | Feature | What it does |
 | --- | --- |
 | Battery overview | Shows separate battery levels for the left earbud, right earbud, and charging case when available. |
+| Charging indicators | Highlights each charging earbud and the case with a lightning badge in the main window and Mini mode when reported by the earbuds. |
 | Battery beside the clock | Displays the lower available earbud battery level as a number in the Windows system tray. Hover for details or click for quick controls. |
 | Noise cancellation | Switches ANC on or off and updates the interface when the earbuds confirm the change. |
 | Volume control | Adjusts the Windows audio output when Galaxy Buds3 are the default playback device. |

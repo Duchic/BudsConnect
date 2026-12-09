@@ -67,10 +67,12 @@ public sealed class BudsProtocol
     {
         byte[] p = packet.Payload;
         if (packet.Id == 0x60 && p.Length >= 7)
-            return previous with { Left = Battery(p[1]), Right = Battery(p[2]), Case = Battery(p[6]), Updated = now };
+            return previous with { Left = Battery(p[1]), Right = Battery(p[2]), Case = Battery(p[6]), Updated = now,
+                LeftCharging = Charging(p, 7, 0x10), RightCharging = Charging(p, 7, 0x04), CaseCharging = Charging(p, 7, 0x01) };
         if (packet.Id == 0x61 && p.Length >= 8)
             return previous with { Left = Battery(p[2]), Right = Battery(p[3]), Case = Battery(p[7]),
-                Anc = p.Length > 12 ? AncMode(p[12]) : null, Updated = now };
+                Anc = p.Length > 12 ? AncMode(p[12]) : null, Updated = now,
+                LeftCharging = Charging(p, 42, 0x10), RightCharging = Charging(p, 42, 0x04), CaseCharging = Charging(p, 42, 0x01) };
         if (packet.Id == 0x77 && p.Length >= 1)
             return previous with { Anc = AncMode(p[0]) };
         // Buds3 universal ACK echoes the applied mode, NOT a zero-success result code.
@@ -90,5 +92,7 @@ public sealed class BudsProtocol
         return mode == desired ? true : null;
     }
     private static int? Battery(byte value) => value <= 100 ? value : null;
+    private static bool? Charging(byte[] payload, int offset, byte mask) =>
+        payload.Length > offset ? (payload[offset] & mask) != 0 : null;
     private static bool? AncMode(byte value) => value switch { 0 => false, 1 => true, _ => null };
 }

@@ -30,6 +30,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string Left => BudsState.Percent(State.Left);
     public string Right => BudsState.Percent(State.Right);
     public string Case => BudsState.Percent(State.Case);
+    public bool LeftCharging => State.Connected && State.LeftCharging == true;
+    public bool RightCharging => State.Connected && State.RightCharging == true;
+    public bool CaseCharging => State.Connected && State.CaseCharging == true;
+    public string LeftIconHint => Localization.Get(LeftCharging ? "LeftCharging" : "LeftBud");
+    public string RightIconHint => Localization.Get(RightCharging ? "RightCharging" : "RightBud");
+    public string CaseIconHint => Localization.Get(CaseCharging ? "CaseCharging" : "ChargingCase");
     public int LeftLevel => State.Left ?? 0;
     public int RightLevel => State.Right ?? 0;
     public int CaseLevel => State.Case ?? 0;
