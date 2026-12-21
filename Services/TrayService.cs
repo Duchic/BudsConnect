@@ -11,7 +11,8 @@ public sealed class TrayService : IDisposable
 {
     private readonly NotifyIcon notify;
     private Icon? icon;
-    private bool lowAlerted;
+    private readonly LowBatteryAlertState batteryAlert = new();
+    private int lastThreshold = 20;
     private string lastIconKey = "";
     private BudsState lastState = new();
     private string lastName = "Galaxy Buds3";
@@ -31,16 +32,18 @@ public sealed class TrayService : IDisposable
         Update(new(), false, false);
         notify.Visible = true;
     }
-    public void Update(BudsState state, bool alerts, bool darkTaskbar, string? displayName = null)
+    public void Update(BudsState state, bool alerts, bool darkTaskbar, string? displayName = null, int threshold = 20)
     {
         lastState = state; lastDark = darkTaskbar;
+        lastThreshold = threshold;
         lastName = displayName ?? state.Name;
         int? level = state.TrayBattery;
         string label = level?.ToString() ?? "–";
-        string key = label + darkTaskbar;
+        bool low = level < threshold;
+        string key = label + darkTaskbar + low;
         if (lastIconKey != key)
         {
-            var next = Draw(label, level < 20, darkTaskbar);
+            var next = Draw(label, low, darkTaskbar);
             notify.Icon = next;
             icon?.Dispose(); icon = next; lastIconKey = key;
         }
@@ -48,13 +51,10 @@ public sealed class TrayService : IDisposable
             ? Localization.Get("NamedTrayDetails", lastName, BudsState.Percent(state.Left), BudsState.Percent(state.Right), BudsState.Percent(state.Case))
             : Localization.Get("NamedTrayDisconnected", lastName);
         notify.Text = text.Length > 127 ? text[..127] : text;
-        if (alerts && level is < 20 && !lowAlerted)
+        if (batteryAlert.ShouldNotify(level, threshold, alerts))
         {
             notify.ShowBalloonTip(6000, Localization.Get("NamedLowTitle", lastName), Localization.Get("LowBody", level!.Value), ToolTipIcon.Info);
-            lowAlerted = true;
         }
-        // Keep the latch across disconnects to avoid repeated alerts every reconnect.
-        if (level >= 25) lowAlerted = false;
     }
     private static Icon Draw(string label, bool low, bool dark)
     {
@@ -73,7 +73,7 @@ public sealed class TrayService : IDisposable
     private void OnLanguageChanged()
     {
         openItem.Text = Localization.Get("Open"); exitItem.Text = Localization.Get("Exit");
-        Update(lastState, false, lastDark, lastName);
+        Update(lastState, false, lastDark, lastName, lastThreshold);
     }
     public void Dispose() { Localization.Changed -= OnLanguageChanged; notify.Visible = false; notify.ContextMenuStrip?.Dispose(); notify.Dispose(); icon?.Dispose(); }
 }

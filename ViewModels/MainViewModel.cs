@@ -18,6 +18,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool busy;
     private string error = "";
     private int? volume;
+    private BudsState? lastBatteryState;
     public BudsState State { get; private set; } = new();
     public Preferences Preferences { get; }
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -27,18 +28,22 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string TrayTitle => Localization.Get("NamedTrayTitle", Name);
     public void RefreshPreferences() { Notify(nameof(Name)); Notify(nameof(WindowTitle)); Notify(nameof(TrayTitle)); }
     public string Status => Localization.Translate(State.Status);
-    public string Left => BudsState.Percent(State.Left);
-    public string Right => BudsState.Percent(State.Right);
-    public string Case => BudsState.Percent(State.Case);
+    private BudsState BatteryState => State.Connected && State.Updated.HasValue ? State : lastBatteryState ?? State;
+    public bool IsBatteryStale => lastBatteryState != null && (!State.Connected || !State.Updated.HasValue);
+    public Visibility StaleBatteryVisibility => IsBatteryStale ? Visibility.Visible : Visibility.Collapsed;
+    public string BatteryNotice => IsBatteryStale ? Localization.Get("LastKnownBattery", BatteryState.Updated!.Value.LocalDateTime.ToString("dd.MM. HH:mm")) : "";
+    public string Left => BudsState.Percent(BatteryState.Left);
+    public string Right => BudsState.Percent(BatteryState.Right);
+    public string Case => BudsState.Percent(BatteryState.Case);
     public bool LeftCharging => State.Connected && State.LeftCharging == true;
     public bool RightCharging => State.Connected && State.RightCharging == true;
     public bool CaseCharging => State.Connected && State.CaseCharging == true;
     public string LeftIconHint => Localization.Get(LeftCharging ? "LeftCharging" : "LeftBud");
     public string RightIconHint => Localization.Get(RightCharging ? "RightCharging" : "RightBud");
     public string CaseIconHint => Localization.Get(CaseCharging ? "CaseCharging" : "ChargingCase");
-    public int LeftLevel => State.Left ?? 0;
-    public int RightLevel => State.Right ?? 0;
-    public int CaseLevel => State.Case ?? 0;
+    public int LeftLevel => BatteryState.Left ?? 0;
+    public int RightLevel => BatteryState.Right ?? 0;
+    public int CaseLevel => BatteryState.Case ?? 0;
     public bool AncOn => State.Anc == true;
     public bool AncOff => State.Anc == false;
     public bool CanControlAnc => State.Connected && State.Anc.HasValue && !busy;
@@ -48,7 +53,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         false => "ANC je vypnuté.",
         _ => "Ovládání bude dostupné po načtení stavu sluchátek."
     });
-    public string Updated => State.Updated is { } at ? Localization.Get("Updated", at.LocalDateTime.ToString("HH:mm:ss")) : Localization.Get("BatteryWaiting");
+    public string Updated => IsBatteryStale ? BatteryNotice : State.Updated is { } at ? Localization.Get("Updated", at.LocalDateTime.ToString("HH:mm:ss")) : Localization.Get("BatteryWaiting");
     public string Error => Localization.Translate(error);
     public Visibility ErrorVisibility => error.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public bool CanControlVolume => volume.HasValue;
@@ -74,6 +79,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         service.Changed += state => Application.Current.Dispatcher.BeginInvoke(() =>
         {
             State = state;
+            if (state.Connected && state.Updated.HasValue) lastBatteryState = state;
             Notify("");
             StateChanged?.Invoke(state);
         });

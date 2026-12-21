@@ -42,7 +42,8 @@ Actual application views rendered with sample battery and connection data.
 | Light and dark themes | Choose a theme or follow the Windows appearance setting. |
 | English and Czech | Change the language in Settings without restarting the app. English is the default. |
 | Background operation | Keep the app running in the system tray and optionally start it with Windows. |
-| Low-battery alerts | Receive a notification when an earbud battery drops below 20%. |
+| Low-battery alerts | Choose a notification threshold from 1–99% in Settings (20% by default). A new alert is enabled after recovery to five percentage points above the threshold, capped at 100%. |
+| Last-known batteries | After disconnection, the main window, Mini mode and quick panel retain the latest battery report for the current app session. Muted values and a timestamp identify older readings. |
 
 No account, cloud service, or application telemetry is required. Settings and error logs stay on your PC.
 

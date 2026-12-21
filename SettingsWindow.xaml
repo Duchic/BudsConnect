@@ -7,6 +7,13 @@
   <CheckBox x:Name="StartupBox" Content="{DynamicResource Loc_Startup}"/>
   <CheckBox x:Name="TrayBox" Content="{DynamicResource Loc_CloseToTray}"/>
   <CheckBox x:Name="AlertBox" Content="{DynamicResource Loc_LowAlert}"/>
+  <Grid Margin="0,2,0,10" IsEnabled="{Binding IsChecked, ElementName=AlertBox}">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <TextBlock Text="{DynamicResource Loc_LowThreshold}" FontSize="12"/>
+   <TextBlock Grid.Column="1" FontSize="12"><Run Text="{Binding Value, ElementName=ThresholdSlider, Mode=OneWay, StringFormat=F0}"/><Run Text=" %"/></TextBlock>
+   <Slider x:Name="ThresholdSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="1" Maximum="99" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,8,0,0" AutomationProperties.Name="{DynamicResource Loc_LowThreshold}"/>
+  </Grid>
   <TextBlock Text="{DynamicResource Loc_Appearance}" Margin="0,18,0,8"/>
   <ComboBox x:Name="ThemeBox" Padding="8" AutomationProperties.Name="{DynamicResource Loc_AppAppearance}"><ComboBoxItem Content="{DynamicResource Loc_System}" Tag="System"/><ComboBoxItem Content="{DynamicResource Loc_Light}" Tag="Light"/><ComboBoxItem Content="{DynamicResource Loc_Dark}" Tag="Dark"/></ComboBox>
   <TextBlock Text="{DynamicResource Loc_Language}" Margin="0,18,0,8"/>

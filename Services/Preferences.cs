@@ -9,6 +9,8 @@ public sealed class Preferences
 {
     public bool CloseToTray { get; set; } = true;
     public bool LowBatteryAlert { get; set; } = true;
+    private int lowBatteryThreshold = 20;
+    public int LowBatteryThreshold { get => lowBatteryThreshold; set => lowBatteryThreshold = Math.Clamp(value, 1, 99); }
     public string Theme { get; set; } = "System";
     private string deviceAlias = "";
     public string DeviceAlias { get => deviceAlias; set => deviceAlias = value?.Trim() ?? ""; }

@@ -33,6 +33,10 @@
     </Grid>
   </DataTemplate>
 
+  <Style x:Key="BatteryReading" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Style.Triggers><DataTrigger Binding="{Binding IsBatteryStale}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Muted}"/></DataTrigger></Style.Triggers>
+  </Style>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="14,9"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter TargetName="B" Property="Background" Value="{DynamicResource Soft}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>

@@ -133,6 +133,57 @@ internal static class Program
         TestDeviceAlias(app);
         TestDisconnectedLayout(app);
         TestCharging(app);
+        TestBatteryPreferences(app);
+    }
+    private static void TestBatteryPreferences(App app)
+    {
+        Check(System.Text.Json.JsonSerializer.Deserialize<Preferences>("{}")!.LowBatteryThreshold == 20, "Existing settings retain the default threshold");
+        var preferences = new Preferences { LowBatteryThreshold = 35 };
+        Check(System.Text.Json.JsonSerializer.Deserialize<Preferences>(System.Text.Json.JsonSerializer.Serialize(preferences))!.LowBatteryThreshold == 35, "Custom threshold survives serialization");
+        Check(new Preferences { LowBatteryThreshold = 0 }.LowBatteryThreshold == 1 && new Preferences { LowBatteryThreshold = 200 }.LowBatteryThreshold == 99, "Threshold bounds");
+        var alerts = new LowBatteryAlertState();
+        Check(!alerts.ShouldNotify(35, 35, true) && alerts.ShouldNotify(34, 35, true), "Alert triggers strictly below the selected threshold");
+        Check(!alerts.ShouldNotify(null, 35, true) && !alerts.ShouldNotify(34, 35, true), "Reconnect does not repeat an alert");
+        Check(!alerts.ShouldNotify(39, 35, true) && !alerts.ShouldNotify(34, 35, true), "Small battery fluctuations do not repeat alerts");
+        Check(!alerts.ShouldNotify(40, 35, true) && alerts.ShouldNotify(34, 35, true), "Recovery by five percent re-arms alerts");
+        Check(alerts.ShouldNotify(34, 40, true), "Changing threshold applies to subsequent readings");
+        Check(!alerts.ShouldNotify(10, 20, false) && alerts.ShouldNotify(10, 20, true), "Disabling alerts suppresses notification");
+        Check(!alerts.ShouldNotify(100, 99, true) && alerts.ShouldNotify(98, 99, true), "Highest threshold can re-arm at full charge");
+        var device = new FakeBudsService();
+        var vm = new MainViewModel(device, preferences);
+        var main = new MainWindow(vm);
+        var tray = new TrayWindow(vm);
+        Check(vm.Left == "—" && !vm.IsBatteryStale, "No last-known value before a real battery report");
+        var measured = DateTimeOffset.Now;
+        device.Emit(new(true, Left: 0, Right: 42, Case: 75, Anc: true, Updated: measured, LeftCharging: true)); Drain();
+        device.Emit(new(false)); Drain();
+        Check(vm.IsBatteryStale && vm.Left == "0 %" && vm.Right == "42 %" && vm.Case == "75 %", "Disconnect preserves all readings including zero");
+        Check(!vm.LeftCharging && !vm.CanControlAnc && vm.State.TrayBattery == null, "Cached readings never activate charging, ANC or the live tray number");
+        foreach (string language in new[] { "cs", "en" })
+        {
+            preferences.Language = language;
+            Localization.Apply(language);
+            Drain();
+            Check(vm.BatteryNotice == Localization.Get("LastKnownBattery", measured.LocalDateTime.ToString("dd.MM. HH:mm")), "Last-known label preserves measurement time in both languages");
+            foreach (bool dark in new[] { false, true })
+            {
+                ThemePalette.Apply(app.Resources, dark);
+                main.SetMiniMode(false); RenderWindow(main, 424, 611, $"Stale-main-{language}-{dark}");
+                main.SetMiniMode(true); RenderWindow(main, 270, 251, $"Stale-mini-{language}-{dark}");
+                Check(((System.Windows.Controls.TextBlock)main.FindName("MiniLeft")).Text == "0 %", "Mini shows last known value");
+                RenderWindow(tray, 308, 380, $"Stale-tray-{language}-{dark}");
+                var settings = new SettingsWindow(vm);
+                Check(((System.Windows.Controls.Slider)settings.FindName("ThresholdSlider")).Value == 35, "Settings load the custom threshold");
+                var root = (FrameworkElement)settings.Content;
+                root.Measure(new Size(404, double.PositiveInfinity));
+                RenderWindow(settings, 404, (int)Math.Ceiling(root.DesiredSize.Height), $"Threshold-settings-{language}-{dark}");
+            }
+        }
+        device.Emit(new(true)); Drain();
+        Check(vm.IsBatteryStale && vm.Right == "42 %", "Reconnecting retains readings until new battery data arrives");
+        device.Emit(new(true, Left: 90, Updated: measured.AddMinutes(1))); Drain();
+        Check(!vm.IsBatteryStale && vm.Left == "90 %" && vm.Right == "—" && vm.BatteryNotice == "", "Fresh report replaces cached data and respects unavailable values");
+        vm.Stop();
     }
     private static void TestDisconnectedLayout(App app)
     {
