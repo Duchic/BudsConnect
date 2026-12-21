@@ -8,9 +8,9 @@ Built with **C# · .NET 10 · WPF**. Available in **English and Czech**.
 
 ## Download
 
-Download [BudsConnect 0.3.3 for Windows x64](https://github.com/Duchic/BudsConnect/releases/download/v0.3.3/BudsConnect-0.3.3-win-x64.zip), extract the ZIP, and run `BudsConnect.exe`. The .NET runtime is included.
+Download [BudsConnect 0.3.4 for Windows x64](https://github.com/Duchic/BudsConnect/releases/download/v0.3.4/BudsConnect-0.3.4-win-x64.zip), extract the ZIP, and run `BudsConnect.exe`. The .NET runtime is included.
 
-Version 0.3.3 adapts the main view to the available window height and uses matching icons in the main window and Mini mode. Charging components are highlighted with a lightning badge. Charging decoding has been validated with synthetic status messages; physical charging transitions still need testing. See the [release notes](https://github.com/Duchic/BudsConnect/releases/tag/v0.3.3).
+Version 0.3.4 adds a configurable low-battery notification threshold and last-known battery readings with a measurement timestamp after disconnection. Readings are retained for the current app session. See the [release notes](https://github.com/Duchic/BudsConnect/releases/tag/v0.3.4).
 
 ## Screenshots
 
